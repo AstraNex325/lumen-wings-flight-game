@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Wings — 6 modes · 12 campaign missions · 6 biomes · 5 aircraft · 15 achievements</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #79c4f2;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #10233c; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(24,72,140,.34), rgba(10,34,72,.55)); z-index: 5; padding: 18px; }
+  .hidden { display: none !important; }
+  .panel { width: min(1120px, 96vw); max-height: 94vh; overflow: auto; border-radius: 24px;
+    background: linear-gradient(165deg, rgba(255,255,255,.96), rgba(232,244,255,.94));
+    box-shadow: 0 30px 80px rgba(6,30,64,.45); padding: 26px 30px 22px; }
+  .kicker { font-size: 12px; font-weight: 800; letter-spacing: .22em; color: #e2603f; text-transform: uppercase; }
+  h1 { font-size: 52px; line-height: 1.02; letter-spacing: -.01em;
+    background: linear-gradient(92deg, #14509e, #1d8fc9 45%, #f2762e); -webkit-background-clip: text;
+    background-clip: text; color: transparent; }
+  .tagline { font-size: 17px; font-weight: 700; color: #31567e; margin: 4px 0 2px; }
+  .sub { font-size: 14px; color: #51708f; margin-bottom: 16px; }
+  h2 { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #14509e; margin: 18px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card { text-align: left; border: 2px solid #d7e8f7; border-radius: 16px; padding: 14px 16px;
+    background: #fff; cursor: pointer; transition: transform .12s, border-color .12s, box-shadow .12s; font: inherit; }
+  .card:hover, .card:focus-visible { transform: translateY(-2px); border-color: #f2762e;
+    box-shadow: 0 12px 26px rgba(20,80,158,.18); outline: none; }
+  .card .icon { font-size: 24px; }
+  .card b { display: block; font-size: 18px; margin: 2px 0 4px; color: #10233c; }
+  .card span { display: block; font-size: 13px; line-height: 1.45; color: #51708f; }
+  .card .meta { margin-top: 8px; font-size: 12px; font-weight: 800; color: #e2603f; letter-spacing: .04em; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 2px solid #d7e8f7; background: #fff; border-radius: 999px; padding: 7px 14px;
+    font: inherit; font-size: 13.5px; font-weight: 700; color: #31567e; cursor: pointer; }
+  .chip.sel { background: #14509e; border-color: #14509e; color: #fff; }
+  .chip small { display: block; font-weight: 600; font-size: 11px; opacity: .75; }
+  .missions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mission { display: flex; justify-content: space-between; gap: 10px; align-items: center;
+    border: 2px solid #d7e8f7; border-radius: 13px; padding: 9px 13px; background: #fff;
+    font: inherit; text-align: left; cursor: pointer; }
+  .mission:hover:not(:disabled) { border-color: #f2762e; }
+  .mission:disabled { opacity: .45; cursor: default; }
+  .mission b { font-size: 14.5px; display: block; }
+  .mission span { font-size: 12px; color: #51708f; display: block; }
+  .stars { color: #f2a812; font-size: 16px; white-space: nowrap; }
+  .btn { border: 0; border-radius: 999px; padding: 12px 26px; font: inherit; font-size: 16px;
+    font-weight: 800; cursor: pointer; background: linear-gradient(92deg, #f2762e, #e23a3a); color: #fff;
+    box-shadow: 0 10px 24px rgba(226,58,58,.32); }
+  .btn.alt { background: #e8f2fc; color: #14509e; box-shadow: none; }
+  .btn:hover { filter: brightness(1.07); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
+  .logbook { font-size: 13.5px; color: #31567e; background: #eef6fe; border-radius: 13px; padding: 11px 15px; }
+  .ach { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; font-size: 12.5px; }
+  .ach div { border-radius: 10px; padding: 8px 11px; background: #f2f7fc; color: #7b93ad; }
+  .ach div.got { background: #fff3d6; color: #7a5210; }
+  .ach b { display: block; font-size: 13px; }
+  table.keys { border-collapse: collapse; font-size: 14.5px; }
+  table.keys td { padding: 5px 18px 5px 0; color: #31567e; }
+  table.keys td:first-child { font-weight: 800; color: #10233c; white-space: nowrap; }
+  .big-grade { font-size: 96px; font-weight: 900; line-height: 1; color: #f2762e; text-align: center; }
+  .centre { text-align: center; }
+  .toast { position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%); z-index: 9;
+    background: linear-gradient(92deg, #14509e, #1d8fc9); color: #fff; font-weight: 800;
+    padding: 12px 24px; border-radius: 999px; box-shadow: 0 14px 34px rgba(6,30,64,.4);
+    opacity: 0; transition: opacity .3s; pointer-events: none; font-size: 15px; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 860px) { .grid, .ach { grid-template-columns: repeat(2, 1fr); }
+    .missions { grid-template-columns: 1fr; } h1 { font-size: 38px; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div class="overlay" id="menu">
+  <div class="panel">
+    <div class="kicker">Port Lumen Flying Club presents</div>
+    <h1>Lumen Wings</h1>
+    <div class="tagline">6 modes · 12 campaign missions · 6 biomes · 5 aircraft · 15 achievements</div>
+    <p class="sub">A bright little flight game: thread glowing rings over a harbour town, run the mail,
+      slalom a golden canyon, land by lantern light. Every flight starts airborne, aimed at its first
+      objective — pick a sortie and fly.</p>
+
+    <h2>Sorties — pick one and fly</h2>
+    <div class="grid" id="modeGrid"></div>
+
+    <h2>Campaign — the atlas route (12 missions)</h2>
+    <div class="missions" id="missionList"></div>
+
+    <h2>Free-flight aircraft</h2>
+    <div class="row" id="aircraftRow"></div>
+    <h2>Free-flight biome</h2>
+    <div class="row" id="biomeRow"></div>
+
+    <h2>Logbook</h2>
+    <div class="logbook" id="logbook"></div>
+    <h2>Achievements (15)</h2>
+    <div class="ach" id="achGrid"></div>
+
+    <div class="toolbar">
+      <button class="btn" id="quickBtn">▶ Quick flight — Ring Race</button>
+      <button class="btn alt" id="helpBtn">Controls &amp; help (H)</button>
+      <button class="btn alt" id="muteBtn">Sound: on (M)</button>
+      <span class="sub" style="margin:0">Arrows / WASD fly · Shift/Ctrl throttle · G gear · F flaps · Space drop · C camera · P pause</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="help">
+  <div class="panel" style="width:min(640px,94vw)">
+    <div class="kicker">Pilot handbook</div>
+    <h1 style="font-size:36px">Controls</h1>
+    <p class="sub">Flight-stick style: pull back (Down / S) to climb, push forward (Up / W) to descend.
+      Bank with Left/Right or A/D — the turn follows the bank. Mouse drag also steers.</p>
+    <table class="keys">
+      <tr><td>← → / A D</td><td>Bank left / right (turns the aircraft)</td></tr>
+      <tr><td>↑ ↓ / W S</td><td>Push nose down / pull nose up</td></tr>
+      <tr><td>Shift / Ctrl</td><td>Throttle up / down</td></tr>
+      <tr><td>G · F · B</td><td>Landing gear · flaps · wheel brake</td></tr>
+      <tr><td>Space</td><td>Drop mail crate (courier) · smoke puff (biplane)</td></tr>
+      <tr><td>C</td><td>Chase / cockpit camera</td></tr>
+      <tr><td>R · P · H · M</td><td>Restart · pause · help · mute</td></tr>
+      <tr><td>Esc</td><td>Back to menu</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">Climbing bleeds speed; too slow and she stalls — nose down,
+      add power. Centre ring hits score 300 and build combo. Landings are scored /1000 on sink rate,
+      centreline, speed and touchdown zone. Progress, stars and achievements save in your browser.</p>
+    <div class="toolbar"><button class="btn" id="helpClose">Back</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pause">
+  <div class="panel centre" style="width:min(460px,94vw)">
+    <div class="kicker">Paused</div>
+    <h1 style="font-size:38px">Holding pattern</h1>
+    <p class="sub" id="pauseInfo"></p>
+    <div class="toolbar" style="justify-content:center">
+      <button class="btn" id="resumeBtn">Resume (P)</button>
+      <button class="btn alt" id="restartBtn">Restart (R)</button>
+      <button class="btn alt" id="quitBtn">Menu (Esc)</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="results">
+  <div class="panel centre" style="width:min(560px,94vw)">
+    <div class="kicker" id="resultKicker">Sortie complete</div>
+    <div class="big-grade" id="resultGrade">★</div>
+    <h1 style="font-size:34px" id="resultTitle">Well flown</h1>
+    <p class="sub" id="resultBody"></p>
+    <div class="logbook" id="resultStats"></div>
+    <div class="toolbar" style="justify-content:center">
+      <button class="btn" id="againBtn">Fly again (R)</button>
+      <button class="btn alt" id="nextBtn">Next mission</button>
+      <button class="btn alt" id="menuBtn">Menu (Esc)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
